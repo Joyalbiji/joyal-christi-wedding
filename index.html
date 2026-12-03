@@ -99,20 +99,23 @@
         <a href="#reception">Reception</a>
         <a href="#rsvp">RSVP</a>
       </div>
+      <button id="musicToggleBtn" class="music-btn" type="button" aria-pressed="false" aria-label="Toggle wedding melody">
+        <span class="music-icon" aria-hidden="true">&#9835;</span>
+        <span id="musicLabel" class="music-label">Play</span>
+      </button>
     </nav>
   </header>
 
   <main class="story-shell">
-    <!-- Scene 2: Cute 3D Bride & Groom Portrait -->
+    <!-- Scene 2: Clean, Unobstructed 3D Bride & Groom Portrait -->
     <section id="couple" class="story-scene couple-scene reveal" aria-labelledby="coupleNamesHeading">
-      <div class="scene-frame">
+      <div class="scene-frame couple-frame">
         <img
           class="scene-img ken-burns"
           src="assets/scene-couple.jpg"
           alt="3D illustrated bride and groom smiling in front of a sunlit Kerala church with palm trees"
         />
         <div class="scene-gradient-top"></div>
-        <div class="scene-gradient-bottom"></div>
 
         <!-- Upper-left elegant couple title matching reference video -->
         <div class="couple-overlay-top">
@@ -129,36 +132,38 @@
             <span class="name-line">Christi</span>
           </h2>
         </div>
+      </div>
+    </section>
 
-        <!-- Bottom frosted celebration card + live countdown -->
-        <div class="couple-overlay-bottom">
-          <p class="banner-eyebrow">One Beautiful Beginning</p>
-          <p class="banner-date">26 April 2027 &middot; Monday &middot; 11:00 AM</p>
+    <!-- Dedicated Save-the-Date & Countdown Card (below portrait so photo stays clear) -->
+    <section id="save-the-date" class="story-card-section reveal" aria-label="Wedding Countdown">
+      <div class="storybook-card countdown-card">
+        <p class="section-kicker">One Beautiful Beginning</p>
+        <p class="banner-date-dark">Monday, 26 April 2027 &middot; 11:00 AM</p>
 
-          <div class="countdown" aria-label="Countdown to the wedding">
-            <div class="count-box">
-              <span id="days" class="count-num">--</span>
-              <span class="count-label">Days</span>
-            </div>
-            <div class="count-box">
-              <span id="hours" class="count-num">--</span>
-              <span class="count-label">Hours</span>
-            </div>
-            <div class="count-box">
-              <span id="minutes" class="count-num">--</span>
-              <span class="count-label">Mins</span>
-            </div>
-            <div class="count-box">
-              <span id="seconds" class="count-num">--</span>
-              <span class="count-label">Secs</span>
-            </div>
+        <div class="countdown" aria-label="Countdown to the wedding">
+          <div class="count-box count-box-warm">
+            <span id="days" class="count-num">--</span>
+            <span class="count-label">Days</span>
           </div>
-          <p id="countdownStatus" class="countdown-status" aria-live="polite"></p>
-
-          <div class="hero-actions">
-            <button id="calendarBtn" class="btn btn-gold" type="button">Add to Calendar</button>
-            <a class="btn btn-glass" href="#rsvp">RSVP Now</a>
+          <div class="count-box count-box-warm">
+            <span id="hours" class="count-num">--</span>
+            <span class="count-label">Hours</span>
           </div>
+          <div class="count-box count-box-warm">
+            <span id="minutes" class="count-num">--</span>
+            <span class="count-label">Mins</span>
+          </div>
+          <div class="count-box count-box-warm">
+            <span id="seconds" class="count-num">--</span>
+            <span class="count-label">Secs</span>
+          </div>
+        </div>
+        <p id="countdownStatus" class="countdown-status" aria-live="polite"></p>
+
+        <div class="hero-actions">
+          <button id="calendarBtn" class="btn btn-gold" type="button">Add to Calendar</button>
+          <a class="btn btn-outline-gold" href="#rsvp">RSVP Now</a>
         </div>
       </div>
     </section>
@@ -196,7 +201,7 @@
         <div class="family-stack">
           <article class="family-box groom-box">
             <span class="role-tag">The Groom</span>
-            <h3>Joyal</h3>
+            <h3>Joyal Biji John</h3>
             <p class="parents-line">
               Son of <strong>Biji John</strong> &amp; <strong>Jaya Biji John</strong>
             </p>
@@ -208,7 +213,7 @@
 
           <article class="family-box bride-box">
             <span class="role-tag">The Bride</span>
-            <h3>Christi</h3>
+            <h3>Christi Soman</h3>
             <p class="parents-line">
               Daughter of <strong>K K Soman</strong> &amp; <strong>Mini Soman</strong>
             </p>
@@ -300,7 +305,7 @@
     <section id="directions" class="story-card-section reveal" aria-labelledby="mapHeading">
       <div class="storybook-card">
         <p class="section-kicker">Location &amp; Directions</p>
-        <h2 id="mapHeading" class="section-script-title">Parakode, Adoor</h2>
+        <h2 id="mapHeading" class="section-serif-title">Parakode, Adoor</h2>
         <p class="section-lead">Both the church and parish hall are right next to each other.</p>
 
         <div class="map-frame-wrap">

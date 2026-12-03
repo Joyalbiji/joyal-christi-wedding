@@ -387,13 +387,13 @@ body.locked {
 .nav-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  padding: 6px 9px;
+  min-height: 36px;
+  padding: 6px 7px;
   border-radius: 999px;
   color: rgba(255, 248, 232, 0.92);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
 }
@@ -401,6 +401,48 @@ body.locked {
 .nav-links a:hover {
   background: rgba(244, 210, 122, 0.18);
   color: var(--gold-bright);
+}
+
+.music-btn {
+  appearance: none;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 210, 122, 0.55);
+  background: rgba(244, 210, 122, 0.16);
+  color: var(--gold-bright);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.music-btn.is-playing {
+  background: linear-gradient(135deg, #d7a645, #f3cf73);
+  color: #2b1a0c;
+  box-shadow: 0 0 14px rgba(244, 210, 122, 0.45);
+}
+
+.music-btn.is-playing .music-icon {
+  display: inline-block;
+  animation: noteBounce 1.4s ease-in-out infinite;
+}
+
+@keyframes noteBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
 }
 
 /* Centered Mobile Storybook Shell */
@@ -429,6 +471,12 @@ body.locked {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.couple-frame {
+  min-height: 0;
+  aspect-ratio: 9 / 16;
+  justify-content: flex-start;
 }
 
 .scene-img {
@@ -552,6 +600,19 @@ body.locked {
   padding: 10px 4px;
 }
 
+.count-box-warm {
+  background: linear-gradient(160deg, #fffdf8 0%, #f6e7c8 100%);
+  border: 1.5px solid rgba(200, 150, 62, 0.42);
+}
+
+.banner-date-dark {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 .count-num {
   display: block;
   font-family: var(--font-display);
@@ -559,6 +620,10 @@ body.locked {
   font-weight: 700;
   line-height: 1.05;
   color: var(--gold-bright);
+}
+
+.count-box-warm .count-num {
+  color: #6b4310;
 }
 
 .count-label {
@@ -569,6 +634,10 @@ body.locked {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 248, 232, 0.86);
+}
+
+.count-box-warm .count-label {
+  color: var(--ink-muted);
 }
 
 .countdown-status {
@@ -777,6 +846,15 @@ body.locked {
   font-weight: 400;
   font-size: clamp(2.3rem, 9vw, 2.9rem);
   line-height: 1.05;
+  color: #6b4310;
+}
+
+.section-serif-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 7.5vw, 2.35rem);
+  line-height: 1.15;
   color: #6b4310;
 }
 
@@ -1037,7 +1115,10 @@ body.locked {
     min-height: 560px;
   }
 
-  .hero-actions,
+  .couple-frame {
+    min-height: 0;
+  }
+
   .field-row,
   .map-links-row {
     grid-template-columns: 1fr;

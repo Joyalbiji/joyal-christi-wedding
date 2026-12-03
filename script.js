@@ -5,6 +5,188 @@
   const coverOverlay = document.getElementById("coverOverlay");
   const openInviteBtn = document.getElementById("openInviteBtn");
   const calendarBtn = document.getElementById("calendarBtn");
+  const musicToggleBtn = document.getElementById("musicToggleBtn");
+  const musicLabel = document.getElementById("musicLabel");
+
+  // Sweet Wedding Melody (Web Audio API gentle harp / music-box Canon progression)
+  const NOTES = {
+    D3: 146.83,
+    Fs3: 185.0,
+    G3: 196.0,
+    A3: 220.0,
+    B3: 246.94,
+    Cs4: 277.18,
+    D4: 293.66,
+    E4: 329.63,
+    Fs4: 369.99,
+    G4: 392.0,
+    A4: 440.0,
+    B4: 493.88,
+    Cs5: 554.37,
+    D5: 587.33,
+    E5: 659.25,
+    Fs5: 739.99,
+  };
+
+  // 32 gentle steps (0.48s each -> ~15.3s seamless romantic loop)
+  const MELODY_STEPS = [
+    [NOTES.D3, NOTES.Fs5],
+    [NOTES.A3],
+    [NOTES.D4, NOTES.E5],
+    [NOTES.Fs4],
+    [NOTES.A3, NOTES.D5],
+    [NOTES.E4],
+    [NOTES.A4, NOTES.Cs5],
+    [NOTES.Cs5],
+    [NOTES.B3, NOTES.D5],
+    [NOTES.Fs4],
+    [NOTES.B4, NOTES.B4],
+    [NOTES.D5],
+    [NOTES.Fs3, NOTES.A4],
+    [NOTES.Cs4],
+    [NOTES.Fs4, NOTES.Fs4],
+    [NOTES.A4],
+    [NOTES.G3, NOTES.G4],
+    [NOTES.D4],
+    [NOTES.G4, NOTES.B4],
+    [NOTES.B4],
+    [NOTES.D3, NOTES.A4],
+    [NOTES.A3],
+    [NOTES.D4, NOTES.Fs4],
+    [NOTES.Fs4],
+    [NOTES.G3, NOTES.G4],
+    [NOTES.D4],
+    [NOTES.G4, NOTES.D5],
+    [NOTES.B4],
+    [NOTES.A3, NOTES.Cs5],
+    [NOTES.E4],
+    [NOTES.A4, NOTES.E5],
+    [NOTES.Cs5],
+  ];
+
+  let audioCtx = null;
+  let masterGain = null;
+  let melodyTimer = null;
+  let stepIndex = 0;
+  let isPlaying = false;
+  let userMuted = false;
+
+  function initAudioEngine() {
+    if (audioCtx) return true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+
+    audioCtx = new AudioContextClass();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.24;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1650;
+
+    const delay = audioCtx.createDelay();
+    delay.delayTime.value = 0.34;
+    const delayGain = audioCtx.createGain();
+    delayGain.gain.value = 0.18;
+
+    filter.connect(masterGain);
+    filter.connect(delay);
+    delay.connect(delayGain);
+    delayGain.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+    masterGain.inputNode = filter;
+    return true;
+  }
+
+  function playSoftNote(freq, duration = 2.1, gainLevel = 0.22) {
+    if (!audioCtx || !masterGain || !masterGain.inputNode) return;
+    const now = audioCtx.currentTime;
+
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, now);
+
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const osc2Gain = audioCtx.createGain();
+    osc2Gain.gain.value = 0.14;
+
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(gainLevel, now + 0.045);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc1.connect(env);
+    osc2.connect(osc2Gain);
+    osc2Gain.connect(env);
+    env.connect(masterGain.inputNode);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+  }
+
+  function updateMusicButtonUI() {
+    if (!musicToggleBtn || !musicLabel) return;
+    musicToggleBtn.classList.toggle("is-playing", isPlaying);
+    musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
+    musicLabel.textContent = isPlaying ? "Music On" : "Play";
+  }
+
+  function scheduleMelodyStep() {
+    if (!isPlaying) return;
+    const chord = MELODY_STEPS[stepIndex % MELODY_STEPS.length];
+    chord.forEach((freq, idx) => {
+      const level = idx === 0 ? 0.18 : 0.15;
+      playSoftNote(freq, idx === 0 ? 2.4 : 1.9, level);
+    });
+    stepIndex = (stepIndex + 1) % MELODY_STEPS.length;
+  }
+
+  function startMelody() {
+    if (!initAudioEngine()) return;
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    if (isPlaying) return;
+    isPlaying = true;
+    updateMusicButtonUI();
+    scheduleMelodyStep();
+    melodyTimer = window.setInterval(scheduleMelodyStep, 480);
+  }
+
+  function stopMelody() {
+    isPlaying = false;
+    if (melodyTimer) {
+      window.clearInterval(melodyTimer);
+      melodyTimer = null;
+    }
+    updateMusicButtonUI();
+  }
+
+  if (musicToggleBtn) {
+    musicToggleBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        userMuted = true;
+        stopMelody();
+      } else {
+        userMuted = false;
+        startMelody();
+      }
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && isPlaying) {
+      stopMelody();
+    } else if (!document.hidden && !userMuted && coverOverlay.classList.contains("is-hidden")) {
+      startMelody();
+    }
+  });
 
   const daysEl = document.getElementById("days");
   const hoursEl = document.getElementById("hours");
@@ -33,6 +215,9 @@
 
   function openInvitation() {
     openInviteBtn.disabled = true;
+    if (!userMuted) {
+      startMelody();
+    }
     if (prefersReducedMotion) {
       finishOpening();
       return;
