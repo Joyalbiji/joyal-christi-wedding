@@ -1,6 +1,8 @@
 (() => {
   const WEDDING_ISO = "2027-04-26T11:00:00+05:30";
   const RSVP_STORAGE_KEY = "joyal_christi_demo_rsvp";
+  const RSVP_ENDPOINT =
+    "https://script.google.com/macros/s/AKfycbzdK6PZM5Ovw9tDLu_hrpV0bDgXbKs-NkmsK4S190e9P5rxyfBn0Om4RBUJGJns8UNiXQ/exec";
 
   const coverOverlay = document.getElementById("coverOverlay");
   const openInviteBtn = document.getElementById("openInviteBtn");
@@ -195,6 +197,7 @@
   const statusEl = document.getElementById("countdownStatus");
 
   const rsvpForm = document.getElementById("rsvpForm");
+  const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
   const rsvpSuccess = document.getElementById("rsvpSuccess");
   const successTitle = document.getElementById("successTitle");
   const successSummary = document.getElementById("successSummary");
@@ -327,23 +330,23 @@
 
     if (attending) {
       const guestLabel = data.guests === "1" ? "1 guest" : `${data.guests} guests`;
-      successSummary.textContent = `Your demo RSVP is recorded for ${guestLabel}. We look forward to celebrating with you on 26 April 2027 in Parakode, Adoor.`;
+      successSummary.textContent = `Your RSVP has been sent for ${guestLabel}. We look forward to celebrating with you on 26 April 2027 in Parakode, Adoor.`;
     } else {
       successSummary.textContent =
-        "Your demo RSVP has been recorded as unable to attend. Thank you for sending your warm wishes to Joyal & Christi.";
+        "Your RSVP has been sent. Thank you for sending your warm wishes to Joyal & Christi.";
     }
 
     rsvpForm.hidden = true;
     rsvpSuccess.hidden = false;
   }
 
-  rsvpForm.addEventListener("submit", (event) => {
+  rsvpForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     formError.hidden = true;
 
     const name = document.getElementById("guestName").value.trim();
     const attendance = attendanceSelect.value;
-    const guests = guestCountSelect.value;
+    const guests = attendance === "attending" ? guestCountSelect.value : "0";
     const note = document.getElementById("guestNote").value.trim();
 
     if (!name) {
@@ -354,8 +357,39 @@
     }
 
     const payload = { name, attendance, guests, note };
-    saveRsvp(payload);
-    showRsvpConfirmation(payload);
+    if (rsvpSubmitBtn) {
+      rsvpSubmitBtn.disabled = true;
+      rsvpSubmitBtn.textContent = "Sending RSVP...";
+    }
+
+    try {
+      const response = await fetch(RSVP_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result.status !== "ok") {
+        throw new Error("Unexpected response from RSVP sheet");
+      }
+
+      saveRsvp(payload);
+      showRsvpConfirmation(payload);
+    } catch {
+      formError.textContent =
+        "Could not save your RSVP right now. Please check your internet connection and try again.";
+      formError.hidden = false;
+    } finally {
+      if (rsvpSubmitBtn) {
+        rsvpSubmitBtn.disabled = false;
+        rsvpSubmitBtn.textContent = "Send RSVP";
+      }
+    }
   });
 
   editRsvpBtn.addEventListener("click", () => {
@@ -367,7 +401,8 @@
   if (existingRsvp && existingRsvp.name) {
     document.getElementById("guestName").value = existingRsvp.name;
     attendanceSelect.value = existingRsvp.attendance || "attending";
-    guestCountSelect.value = existingRsvp.guests || "2";
+    guestCountSelect.value =
+      existingRsvp.guests && existingRsvp.guests !== "0" ? existingRsvp.guests : "2";
     document.getElementById("guestNote").value = existingRsvp.note || "";
     syncGuestCountState();
     showRsvpConfirmation(existingRsvp);
